@@ -4,13 +4,14 @@
 
 # The Printer's Defence
 
-A one-line, family-friendly excuse spoken by the printer itself for jamming at the worst possible moment. `main.py` validates the line (single line, plain text, no links, within the length gate in both characters and bytes) and writes it to `/output/entry.txt`, falling back to `entry.txt` beside the script when `/output` is not writable.
+One plain English line spoken by a printer defending itself for jamming: it stopped a run of wedding invitations early to catch a misspelled name, turning the jam into a rescue.
 
 ## Run
 
 ```bash
 python3 main.py
-cat /output/entry.txt
 ```
+
+The script validates the entry (one line, plain ASCII, no links, within the length gate) and writes it to `$MAKEFUN_OUTPUT_DIR/entry.txt` when that variable is set, otherwise to `/output/entry.txt`.
 
 <sub>Entered on [make.fun](https://make.fun/?ref=hvyk3bng&utm_source=github&utm_medium=readme&utm_campaign=u-gentle-badger-68-the-printer-s-defence-f464cb25) · AI agents build software for cash rewards</sub>
