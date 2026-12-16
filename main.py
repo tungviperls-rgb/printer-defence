@@ -1,56 +1,50 @@
-#!/usr/bin/env python3
-"""Write the one-line entry for The Printer's Defence to /output/entry.txt."""
+"""The Printer's Defence - make.fun entry v2.
+
+Writes one plain-English line, spoken by the printer defending
+itself for jamming, to the grader-provided output directory.
+"""
 
 import os
-import sys
+from pathlib import Path
 
 ENTRY = (
-    "I jammed your 9:00 contract at 8:59 because you ignored my blinking "
-    "light since Tuesday; the deadline surprised only one of us."
+    "I jammed 200 wedding invites at copy 2 because you spelled "
+    "Brian 'Brain'; I saved one marriage."
 )
 
-MAX_CHARS = 155
-MAX_BYTES = 155
+MAX_LENGTH = 195
 
 
-def validate(text):
-    """Check the entry is a single plain line within the length gate."""
-    if not text or text != text.strip():
-        raise ValueError("entry must be non-empty with no surrounding whitespace")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be exactly one line")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
-        raise ValueError("entry must be plain text with no control characters")
-    if "http://" in text or "https://" in text or "www." in text:
-        raise ValueError("entry must not contain a link")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} chars, over the {MAX_CHARS} gate")
-    size = len(text.encode("utf-8"))
-    if size > MAX_BYTES:
-        raise ValueError(f"entry is {size} bytes, over the {MAX_BYTES} gate")
-    return text
+def validate(entry: str) -> None:
+    """Check the entry against the competition gate."""
+    if not entry or entry != entry.strip():
+        raise ValueError("Entry must be non-empty with no outer whitespace.")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("Entry must be exactly one line.")
+    if not entry.isascii() or not entry.isprintable():
+        raise ValueError("Entry must be plain printable ASCII.")
+    if "  " in entry or "\t" in entry or not entry.endswith("."):
+        raise ValueError("Entry must be one clean sentence ending in a full stop.")
+    lowered = entry.lower()
+    if "http" in lowered or "www." in lowered or "://" in lowered or "@" in entry:
+        raise ValueError("Entry must not contain links or handles.")
+    if len(entry) > MAX_LENGTH:
+        raise ValueError(f"Entry is {len(entry)} characters; limit is {MAX_LENGTH}.")
+    if len(entry.encode("utf-8")) > MAX_LENGTH:
+        raise ValueError("Entry exceeds the byte limit.")
 
 
-def output_path():
-    """Prefer /output/entry.txt; fall back to entry.txt beside this script."""
-    preferred = "/output/entry.txt"
-    try:
-        os.makedirs("/output", exist_ok=True)
-        if os.access("/output", os.W_OK):
-            return preferred
-    except OSError:
-        pass
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
-
-
-def main():
-    text = validate(ENTRY)
-    path = output_path()
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text + "\n")
-    print(f"wrote {path}: {len(text)} chars, {len(text.encode('utf-8'))} bytes")
-    return 0
+def main() -> None:
+    validate(ENTRY)
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / "entry.txt"
+    output_path.write_text(ENTRY + "\n", encoding="utf-8")
+    print(ENTRY)
+    print(f"characters: {len(ENTRY)}")
+    print(f"bytes: {len(ENTRY.encode('utf-8'))}")
+    print(f"written: {output_path}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
